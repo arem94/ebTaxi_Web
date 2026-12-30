@@ -1,0 +1,1 @@
+select Dore02 as [label],Dore03 as [value] from ManageTaxi.dbo.Doreh

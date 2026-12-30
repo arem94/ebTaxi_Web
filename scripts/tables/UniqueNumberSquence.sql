@@ -1,0 +1,5 @@
+CREATE SEQUENCE dbo.UniqueNumberSequence
+AS BIGINT
+START WITH 1
+INCREMENT BY 1;
+-- SELECT NEXT VALUE FOR dbo.UniqueNumberSequence;

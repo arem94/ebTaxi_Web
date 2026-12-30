@@ -1,0 +1,1 @@
+alter table Tahsilat add otherId int null

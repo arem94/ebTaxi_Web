@@ -1,0 +1,55 @@
+{SERVER_ADDRESS}/api/customer/v3/public/check-app
+# method: get 
+
+{SERVER_ADDRESS}/api/customer/v3/public/login
+# method: get
+
+{SERVER_ADDRESS}/api/customer/v3/public/verify
+# method: get
+
+{SERVER_ADDRESS}/api/customer/v3/public/trip/details
+# method: get
+
+{SERVER_ADDRESS}/api/customer/v3/public/trip/check-status
+# method: get
+
+{SERVER_ADDRESS}/api/customer/v3/public/trip/direct-payment/:amount/:tripUUID
+# method: get
+
+{SERVER_ADDRESS}/api/customer/v3/private/check-user
+# method: get
+
+{SERVER_ADDRESS}/api/customer/v3/private/vehicle
+{SERVER_ADDRESS}/api/customer/v3/private/calc-price
+{SERVER_ADDRESS}/api/customer/v3/private/trip/direct-payment/transactions
+{SERVER_ADDRESS}/api/customer/v3/private/transactions
+{SERVER_ADDRESS}/api/customer/v3/private/discount-check
+{SERVER_ADDRESS}/api/customer/v3/private/wallet
+{SERVER_ADDRESS}/api/customer/v3/private/pay-type
+{SERVER_ADDRESS}/api/customer/v3/private/account
+{SERVER_ADDRESS}/api/customer/v3/private/trip
+{SERVER_ADDRESS}/api/customer/v3/private/map/search
+{SERVER_ADDRESS}/api/customer/v3/private/map/loc2add
+{SERVER_ADDRESS}/api/customer/v3/private/trip
+{SERVER_ADDRESS}/api/customer/v3/private/trip
+{SERVER_ADDRESS}/api/customer/v3/private/trip/category
+{SERVER_ADDRESS}/api/customer/v3/private/trip/my-trips
+{SERVER_ADDRESS}/api/customer/v3/private/trip/types
+{SERVER_ADDRESS}/api/customer/v3/private/trip
+{SERVER_ADDRESS}/api/customer/v3/private/trip/check-status
+{SERVER_ADDRESS}/api/customer/v3/private/trip/rate
+{SERVER_ADDRESS}/api/customer/v3/private/trip/rate
+{SERVER_ADDRESS}/api/customer/v3/private/trip/reserve
+{SERVER_ADDRESS}/api/customer/v3/private/address/favorite
+{SERVER_ADDRESS}/api/customer/v3/private/address/recent
+{SERVER_ADDRESS}/api/customer/v3/private/address/favorite
+{SERVER_ADDRESS}/api/customer/v3/private/address/favorite
+{SERVER_ADDRESS}/api/customer/v3/private/address/favorite
+{SERVER_ADDRESS}/api/customer/v3/private/messages
+{SERVER_ADDRESS}/api/customer/v3/private/trip/history
+{SERVER_ADDRESS}/api/customer/v3/private/trip/active
+{SERVER_ADDRESS}/api/customer/v3/private/trip/details
+{SERVER_ADDRESS}/api/customer/v3/private/additional-fare
+{SERVER_ADDRESS}/api/customer/v3/private/chat
+{SERVER_ADDRESS}/api/customer/v3/private/chat
+{SERVER_ADDRESS}/api/customer/v3/private/chat

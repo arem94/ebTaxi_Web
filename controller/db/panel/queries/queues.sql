@@ -1,0 +1,1 @@
+select queueName,queueNumber,queueType from  tblQueueList

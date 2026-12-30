@@ -1,0 +1,28 @@
+Create  proc [dbo].[Node_Api_Panel_Car_Class_View]
+@userCode int
+as
+begin
+   SELECT [classId]
+      ,[className]
+      ,[classDesc]
+      ,[classImage]
+      ,[isActive]
+      ,[category]
+      ,[moreLoadOption]
+      ,[morePeopleOption]
+      ,[disposalOption]
+      ,[coolerOption]
+      ,[driverSexOption]
+      ,[escortOption]
+      ,[reserveOption]
+      ,[backToOriginOption]
+      ,[descOption]
+      ,[maxDestCount]
+      ,[resMinStep]
+      ,[reserveFrom]
+      ,[reserveTo]
+      ,[latestReservationTime]
+      ,[stopOption]
+      ,[justReserve]
+  FROM  [CarClass]
+end

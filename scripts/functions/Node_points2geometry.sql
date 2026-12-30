@@ -1,0 +1,18 @@
+Create function [dbo].[Node_points2geometry](@stCode int,@points addressModel ReadOnly )
+returns geometry
+as
+begin
+	DECLARE @polygon1 geometry;
+	declare @polygon varchar(max) = '' 
+	select @polygon=@polygon+(FORMAT(lat, '##.######')+' '+FORMAT(lng, '##.######'))+','  from @points 
+	select top 1 @polygon=@polygon+(FORMAT(lat, '##.######')+' '+FORMAT(lng, '##.######')) from @points
+	if len(rtrim(ltrim(isnull(@polygon,'')))) = 0
+		return null
+
+	set @polygon = 'POLYGON(('+@polygon+'))'
+
+	set @polygon1 = geometry::STPolyFromText(@polygon, 4326).MakeValid()
+
+	return @polygon1
+
+end

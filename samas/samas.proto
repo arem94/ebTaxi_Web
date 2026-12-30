@@ -1,0 +1,68 @@
+
+syntax = "proto3";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+option csharp_namespace = "Samas.GrpcServer";
+package SamasServer;
+
+service SamasServer {
+      rpc SayHello  (PingRequest) returns (PingReply); 
+      rpc Driver  (DriverRequest)  returns (DriverReply); 
+      rpc Car (CarRequest) returns (CarReply); 
+      rpc MotoCycle (MotoCycleRequest) returns (MotoCycleReply); 
+      rpc TravelInfo (TravelInfoRequest) returns (TravelInfoReply); 
+      rpc CovidInquery (CovidInqueryRequest) returns (CovidInqueryReply); 
+      rpc CovidStreamer (google.protobuf.Empty) returns (stream  CovidModel)  ; 
+} 
+message PingRequest {
+  google.protobuf.Timestamp DateTimeRequest = 1; 
+
+}  
+
+message PingReply  {
+  string message=1  ; 
+  google.protobuf.Timestamp DateTimeClientReply = 2; 
+  google.protobuf.Timestamp DateTimeServerReply = 3; 
+} 
+
+message DriverRequest{ 
+  string EncryptData=1; 
+} 
+
+message DriverReply {
+    string message =1; 
+}
+
+ message CarRequest{ 
+    string EncryptData=1; 
+} 
+
+message CarReply{ 
+    string message=1  ; 
+} 
+
+message MotoCycleRequest{ 
+    string EncryptData=1; 
+} 
+
+message MotoCycleReply{ 
+    string message=1  ; 
+} 
+
+message TravelInfoRequest{ 
+    string EncryptData=1; 
+}   
+
+message TravelInfoReply{ 
+    string message=1  ; 
+}  
+
+message CovidInqueryRequest{ 
+    string EncryptData=1; }
+
+message CovidInqueryReply{ 
+    string message=1  ; 
+} 
+message CovidModel { 
+    string EncryptDatamessage=1 ;
+}

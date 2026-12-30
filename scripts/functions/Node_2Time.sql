@@ -1,0 +1,8 @@
+Create  FUNCTION [dbo].[Node_2Time] (@D DATETIME)
+RETURNS char(8)
+AS  
+BEGIN 
+  RETURN CONVERT(VARCHAR(8),@D,108)
+END
+
+
