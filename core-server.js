@@ -39,7 +39,11 @@ const port = process.env.PORT_CORE
 let server;
 
 async function startBackgroundJobs() {
-    await require('./socketIO').start(server);
+    try {
+        await require('./socketIO').start(server);
+    } catch (err) {
+        log.red("Socket.IO startup failed:", err);
+    }
 
     setInterval(() => {
         handleNotification();
