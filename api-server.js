@@ -36,10 +36,16 @@ dns.setDefaultResultOrder("ipv4first");
 
 const basicAuth = require('express-basic-auth');
 
+const scriptsAdminUser = process.env.SCRIPTS_ADMIN_USER;
+const scriptsAdminPassword = process.env.SCRIPTS_ADMIN_PASSWORD;
+
 const myAuthorizer = (username, password) => {
-    const userMatches = basicAuth.safeCompare(username, 'admin');
-    const passwordMatches = basicAuth.safeCompare(password, 'erfani@n');
-    return userMatches & passwordMatches;
+    if (!scriptsAdminUser || !scriptsAdminPassword) {
+        return false;
+    }
+
+    return basicAuth.safeCompare(username, scriptsAdminUser) &&
+        basicAuth.safeCompare(password, scriptsAdminPassword);
 };
 
 
@@ -81,9 +87,6 @@ app.use((req, res, next) => {
 //use this in reactJS 
 app.use(cors());
 
-//config sql 
-sql();
-
 const port = process.env.PORT
 
 // parse application/x-www-form-urlencoded
@@ -98,42 +101,24 @@ app.use((req, res, next) => {
 app.use(bodyParser.json({ limit: '20mb' }))
 app.use(bodyParser.urlencoded({ limit: '20mb', extended: true }));
 
-app.get('/api/update-scripts',
+app.post('/api/update-scripts',
     basicAuth({
         authorizer: myAuthorizer,
         challenge: true
-    }), (req, res) => {
-        migrateSQL.migrateSQL();
-        res.send("true")
-    })
+    }),
+    async (req, res) => {
+        try {
+            await migrateSQL.migrateSQL();
+            res.send("true");
+        } catch (err) {
+            log.red("SQL migration failed:", err);
+            res.status(500).send("SQL migration failed");
+        }
+    }
+)
 
 
 const { test, changeTripTariff, reProcessPrice, findTripByOldCode, tripScheduleUpdate } = require('./controller/db/trip');
-
-app.get('/api/test', async (req, res) => {
-    // var addresses = [
-    //     {
-    //         lat: 36.36196802960447,
-    //         lng: 59.509727999468566
-
-    //     },
-    //     {
-    //         lat: 36.33564948720459,
-    //         lng: 59.52978692972707
-    //     }
-    // ]
-    // var a = await neshan.direction_OSRM_NoTrafficAsync(addresses, true)
-    // // var a = await axios.get("http://192.168.2.60:1001/geo/direction/36.36196802960447,59.509727999468566;36.33564948720459,59.52978692972707")
-    // console.log(a)
-
-
-
-    // direction_OSRM_NoTrafficAsync
-
-
-    sendMessage('مشترک گرامي، از اينکه تجربه خوشايندي را با شبکه بيسيم 1830 داشته‌ايد و رضايت خود را با ما در ميان گذاشته‌ايد، صميمانه سپاسگزاريم. داشتن مشتريان ارزشمندي چون شما باعث افتخار ماست. بازخورد مثبت شما را به تاکسيران مربوطه منتقل کرده و از ايشان تقدير و تشکر خواهيم نمود.','09156193802')
-    res.send("ssssssss")
-})
 
 const log = require("./helper/log");
 const { tripAccept, driverAcceptNotify } = require('./controller/db/driversV3');
@@ -146,6 +131,11 @@ const { sendMessage } = require('./controller/sms');
 
 app.use('/', routes)
 
-var server = app.listen(port, () => {
-    console.log(`server start listening on : ${port}`)
+sql().then(() => {
+    app.listen(port, () => {
+        console.log(`server start listening on : ${port}`);
+    });
+}).catch(err => {
+    log.red("API server startup failed because SQL initialization failed:", err);
+    process.exit(1);
 });
