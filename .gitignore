@@ -30,3 +30,7 @@ build/Release
 node_modules
 public/files/*
 
+
+# Environment files and secrets
+.env*
+!.env.example
