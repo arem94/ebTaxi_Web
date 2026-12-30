@@ -1,11 +1,10 @@
-const redisDB = require('@/config/redis');
+const redisDB = require("@/config/redis");
 
 async function publishEventRedis(eventName, data) {
-
-    const client = redisDB.connect2DB();
+    const client = await redisDB.ensureConnected();
 
     const event = {
-        eventId: require('crypto').randomUUID(),
+        eventId: require("crypto").randomUUID(),
         eventName,
         data,
         createdAt: Date.now()
