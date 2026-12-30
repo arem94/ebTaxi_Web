@@ -18,6 +18,10 @@ function getRedisUrl() {
         return server;
     }
 
+    if (/:[0-9]+$/.test(server)) {
+        return `redis://${server}`;
+    }
+
     return `redis://${server}:${port}`;
 }
 
