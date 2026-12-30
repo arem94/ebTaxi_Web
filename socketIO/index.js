@@ -1,16 +1,18 @@
 const authentication = require("../helper/authentication");
 const { setSocket, setDriverSocket, setCustomerSocket, setPanelSocket } = require("./instance");
-const client = require('./../config/redis').connect2DB()
+const redisDB = require('./../config/redis');
+let client = null
 const socket = require("socket.io");
 
 const uaParser = require('ua-parser-js');
 var coreDB = require('../controller/db/core');
 
-module.exports.start = function (server) {
+module.exports.start = async function (server) {
+    client = await redisDB.ensureConnected();
+
     setDriverSocket(startSocket('driver', process.env.DRIVER_AT_TTL_S, server));
     setCustomerSocket(startSocket('customer', process.env.CUSTOMER_AT_TTL_S, server));
-    setPanelSocket(startSocket('panel', process.env.CUSTOMER_AT_TTL_S, server));
-
+    setPanelSocket(startSocket('panel', process.env.PANEL_AT_TTL_S || process.env.CUSTOMER_AT_TTL_S, server));
 }
 
 function startSocket(chanel, ttl, server) {

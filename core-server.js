@@ -16,7 +16,6 @@ moduleAlias.addAlias('@', rootPath);
 
 const axios = require("axios");
 const sql = require("./config/mssql");
-sql();
 
 // global.path = require('./config/path');
 var coreDB = require('./controller/db/core');
@@ -37,42 +36,68 @@ const { editTripHandler } = require('./controller/db/trip');
 const app = express()
 const port = process.env.PORT_CORE
 
-var server = app.listen(port, () => {
-    console.log(`server start listening on : ${port}`)
+let server;
+
+async function startBackgroundJobs() {
+    try {
+        await require('./socketIO').start(server);
+    } catch (err) {
+        log.red("Socket.IO startup failed:", err);
+    }
+
+    setInterval(() => {
+        handleNotification();
+    }, 5 * 1000);
+
+    let autoAcceptFetching = false;
+
+    setInterval(() => {
+        if (autoAcceptFetching) return;
+
+        autoAcceptFetching = true;
+
+        coreDB.getAutoAcceptList(null, (drvTripList) => {
+            autoAcceptFetching = false;
+
+            drvTripList?.forEach(item => {
+                panelDB.tripAssignDriver(item, () => { }, () => { });
+            });
+        }, (err) => {
+            autoAcceptFetching = false;
+            if (err) log.red("Auto accept polling failed:", err);
+        });
+    }, 2 * 1000);
+
+    setInterval(() => {
+        handleSms();
+    }, 30 * 1000);
+
+    setInterval(() => {
+        getTripNotifyWaiting();
+    }, 60 * 1000);
+
+    setInterval(() => {
+        updateQuqueMembersInfo();
+    }, 60 * 1000);
+
+    setInterval(() => {
+        outputCall();
+    }, 60 * 1000);
+}
+
+sql().then(() => {
+    server = app.listen(port, () => {
+        console.log(`server start listening on : ${port}`);
+    });
+
+    startBackgroundJobs().catch(err => {
+        log.red("Core background startup failed:", err);
+    });
+}).catch(err => {
+    log.red("Core server startup failed because SQL initialization failed:", err);
+    process.exit(1);
 });
 
-
-require('./socketIO').start(server);
-
-setInterval(() => {
-    handleNotification();
-}, 5 * 1000);
-
-
-setInterval(() => {
-    coreDB.getAutoAcceptList(null, (drvTripList) => {
-        drvTripList?.forEach(drvTripList => {
-            panelDB.tripAssignDriver(drvTripList, () => { }, () => { })
-        });
-    }, (err) => {
-    })
-
-
-
-}, 2 * 1000);
-
-setInterval(() => {
-    handleSms();
-}, 30 * 1000);
-setInterval(() => {
-    getTripNotifyWaiting();
-}, 60 * 1000);
-setInterval(() => {
-    updateQuqueMembersInfo();
-}, 60 * 1000);
-setInterval(() => {
-    outputCall();
-}, 60 * 1000);
 async function updateQuqueMembersInfo() {
     try {
         var QueueMembersInfo = await voip.getQueueMemberInfo()

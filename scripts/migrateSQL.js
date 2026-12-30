@@ -1,5 +1,6 @@
 
 var fs = require('fs');
+const path = require('path');
 const sql = require('mssql')
 const { red, green, blue } = require('./../helper/log')
 
@@ -14,8 +15,8 @@ async function readFiles(dirname, tryAlter) {
       }
     } else if (stats.isDirectory()) {
       const data = fs.readdirSync(dirname);
-      for await (const filename of data) {
-        await readFiles(dirname + filename, tryAlter)
+      for (const filename of data) {
+        await readFiles(path.join(dirname, filename), tryAlter);
       }
     }
   }
@@ -60,12 +61,12 @@ function create2alter(script) {
 
 async function executeScript(script, tryAlter) {
   try {
-    await new sql.query(script)
+    await sql.query(script)
     showSuccessMessage(script)
     return true
   } catch (e) {
     if (tryAlter) {
-      tryAlterScript(script)
+      return await tryAlterScript(script)
     } else {
 
       showErrorMessage(script, e.message)
@@ -79,7 +80,7 @@ async function tryAlterScript(script) {
   try {
 
     var alterScript = create2alter(script)
-    await new sql.query(alterScript)
+    await sql.query(alterScript)
     showSuccessMessage(alterScript)
     return true
   } catch (e) {

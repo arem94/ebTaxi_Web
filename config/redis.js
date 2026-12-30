@@ -1,40 +1,95 @@
-const redis = require('redis');
-const log = require('./../helper/log');
+const redis = require("redis");
+const log = require("../helper/log");
 
-// Create a redis client
-// module.exports = { client: client }
-
-var client = null;
+let client = null;
+let clientConnectPromise = null;
 let subscriber = null;
+let subscriberConnectPromise = null;
 
-module.exports.connect2DB = function () {
-    if (client == null) {
-        client = redis.createClient(process.env.REDIS_SERVER + ':' + process.env.REDIS_PORT);
-        client.on('connect', () => log.green('Connected to Redis!'));
-        client.on('error', (err) => log.red('Redis Client Error', err));
-        client.connect();
+function getRedisUrl() {
+    const server = process.env.REDIS_SERVER || process.env.REDIS_CLIENT;
+    const port = process.env.REDIS_PORT || 6379;
+
+    if (!server) {
+        throw new Error("REDIS_SERVER (or REDIS_CLIENT) is not configured");
+    }
+
+    if (/^rediss?:\/\//i.test(server)) {
+        return server;
+    }
+
+    if (/:[0-9]+$/.test(server)) {
+        return `redis://${server}`;
+    }
+
+    return `redis://${server}:${port}`;
+}
+
+// Keep this synchronous for existing callers that retain the client instance.
+function connect2DB() {
+    if (!client) {
+        client = redis.createClient({
+            url: getRedisUrl()
+        });
+
+        client.on("connect", () => log.green("Connected to Redis!"));
+        client.on("error", err => log.red("Redis Client Error:", err));
+
+        clientConnectPromise = client.connect().catch(err => {
+            log.red("Redis connection failed:", err);
+            client = null;
+            clientConnectPromise = null;
+            throw err;
+        });
     }
 
     return client;
 }
 
+async function ensureConnected() {
+    const current = connect2DB();
 
-module.exports.getSubscriber = async function () {
-
-    if (subscriber == null) {
-
-        const client = await module.exports.connect2DB();
-
-        subscriber = client.duplicate();
-
-        subscriber.on('error', (err) => {
-            log.red('Redis Subscriber Error', err);
-        });
-
-        await subscriber.connect();
-
-        log.green('Redis Subscriber Connected!');
+    if (current.isReady) {
+        return current;
     }
 
-    return subscriber;
+    await clientConnectPromise;
+    return current;
+}
+
+async function getSubscriber() {
+    if (subscriber?.isReady) {
+        return subscriber;
+    }
+
+    if (subscriberConnectPromise) {
+        return subscriberConnectPromise;
+    }
+
+    subscriberConnectPromise = (async () => {
+        const baseClient = await ensureConnected();
+        const nextSubscriber = baseClient.duplicate();
+
+        nextSubscriber.on("error", err => {
+            log.red("Redis Subscriber Error:", err);
+        });
+
+        await nextSubscriber.connect();
+        subscriber = nextSubscriber;
+
+        log.green("Redis Subscriber Connected!");
+        return subscriber;
+    })();
+
+    try {
+        return await subscriberConnectPromise;
+    } finally {
+        subscriberConnectPromise = null;
+    }
+}
+
+module.exports = {
+    connect2DB,
+    ensureConnected,
+    getSubscriber
 };
