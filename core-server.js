@@ -38,8 +38,8 @@ const port = process.env.PORT_CORE
 
 let server;
 
-function startBackgroundJobs() {
-    require('./socketIO').start(server);
+async function startBackgroundJobs() {
+    await require('./socketIO').start(server);
 
     setInterval(() => {
         handleNotification();
@@ -86,7 +86,9 @@ sql().then(() => {
         console.log(`server start listening on : ${port}`);
     });
 
-    startBackgroundJobs();
+    startBackgroundJobs().catch(err => {
+        log.red("Core background startup failed:", err);
+    });
 }).catch(err => {
     log.red("Core server startup failed because SQL initialization failed:", err);
     process.exit(1);
